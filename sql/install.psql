@@ -1,0 +1,9 @@
+\set ON_ERROR_STOP on
+\ir 01_create_tables_singular.sql
+\ir check.sql
+\ir 02_insert_data.sql
+\ir 03_queries.sql
+\ir 04_logic.sql
+\ir 05_roles.sql
+\ir 06_api.sql
+\ir 07_catalog.sql

@@ -1,0 +1,40 @@
+name: skd_lab
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: skd
+      POSTGRES_PASSWORD_FILE: /run/secrets/root
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    secrets: [root]
+    ports: ["127.0.0.1:55432:5432"]
+    volumes:
+      - data:/var/lib/postgresql/data
+      - ./sql:/sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "skd"]
+      interval: 2s
+      retries: 30
+  test:
+    build: .
+    profiles: [acceptance]
+    environment:
+      PGHOST: db
+      PGPORT: 5432
+      PGDATABASE: skd
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./sql:/work/sql:ro
+      - ./app.py:/work/app.py:ro
+      - ./db.py:/work/db.py:ro
+      - ./acceptance.py:/work/acceptance.py:ro
+      - ./.local:/work/.local:ro
+      - ./evidence:/work/evidence
+    command: python -u acceptance.py
+volumes:
+  data:
+secrets:
+  root:
+    file: .local/postgres

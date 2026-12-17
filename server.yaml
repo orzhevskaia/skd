@@ -1,0 +1,6 @@
+services:
+  test:
+    image: skd_lab-server
+    build:
+      context: .
+      dockerfile: Dockerfile.server
